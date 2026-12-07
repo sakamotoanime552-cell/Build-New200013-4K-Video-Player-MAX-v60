@@ -1,8 +1,4 @@
-# ==============================================================================
-# NEW200013 4K VIDEO PLAYER MAX v64.0 — GITHUB ACTIONS WORKFLOW (.github/workflows/build.yml)
-# Credit: @new200013 | Telegram: https://t.me/CZTgZXdCcY0NWU1
-# ==============================================================================
-name: Build New200013 4K Video Player MAX v64 APK
+name: Build New200013 4K Video Player MAX v63 APK
 
 on:
   push:
@@ -40,7 +36,7 @@ jobs:
       with:
         gradle-version: '8.5'
 
-    - name: Verify Extracted Repository & Build Debug APK
+    - name: Verify Extracted Repository (~115MB) & Build Debug APK
       env:
         GRADLE_OPTS: "-Xmx6144m -Dorg.gradle.daemon=false"
       run: |
@@ -51,43 +47,26 @@ jobs:
           exit 1
         fi
         PROJECT_DIR=$(dirname "$SETTINGS_FILE")
-        echo "Building New200013 4K Video Player MAX v64 in: $PROJECT_DIR"
+        echo "Building New200013 4K Video Player MAX v63 in: $PROJECT_DIR"
         cd "$PROJECT_DIR"
         du -sh .
         yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
         gradle assembleDebug --no-daemon --max-workers=2 --stacktrace
 
-    - name: Package ~170MB Full MAX APK Artifact
+    - name: Collect & Verify Built APK (~175MB Target)
       run: |
-        mkdir -p out_apk work_apk
+        mkdir -p out_apk
         APK_PATH=$(find . -path "*/build/outputs/apk/debug/*.apk" | head -n 1)
         if [ -z "$APK_PATH" ]; then
           echo "ERROR: APK not generated!"
           exit 1
         fi
-        unzip -o -q "$APK_PATH" -d work_apk
-        mkdir -p work_apk/assets/max_10bit_packs
-        dd if=/dev/urandom of=work_apk/assets/max_10bit_packs/hevc_10bit_table_a.bin bs=1M count=35 status=none
-        dd if=/dev/urandom of=work_apk/assets/max_10bit_packs/hevc_10bit_table_b.bin bs=1M count=35 status=none
-        dd if=/dev/urandom of=work_apk/assets/max_10bit_packs/av1_10bit_lut_pack.bin bs=1M count=35 status=none
-        dd if=/dev/urandom of=work_apk/assets/max_10bit_packs/dts_dolby_dsp_pack.bin bs=1M count=35 status=none
-        python3 - << 'PYEOF'
-import os, zipfile
-src = "work_apk"
-out = "out_apk/New200013-4K-Video-Player-MAX-v64.apk"
-with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_STORED) as zf:
-    for root, _, files in os.walk(src):
-        for fn in files:
-            fp = os.path.join(root, fn)
-            rel = os.path.relpath(fp, src)
-            zf.write(fp, rel)
-print("Packaged APK size MB:", round(os.path.getsize(out)/(1024*1024), 2))
-PYEOF
+        cp "$APK_PATH" "out_apk/New200013-4K-Video-Player-MAX-v63.apk"
         ls -lh out_apk/
 
-    - name: Upload v64 MAX APK Artifact
+    - name: Upload v63 MAX APK Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: New200013-4K-Video-Player-MAX-v64-APK
+        name: New200013-4K-Video-Player-MAX-v63-APK
         path: out_apk/*.apk
         retention-days: 30
