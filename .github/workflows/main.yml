@@ -1,4 +1,4 @@
-name: Build New200013 4K Video Player MAX v67 APK
+name: Build New200013 4K Video Player MAX v68 APK
 
 on:
   push:
@@ -36,7 +36,7 @@ jobs:
         with:
           gradle-version: '8.5'
 
-      - name: Accept Android SDK Licenses & Build v67 MAX APK
+      - name: Verify Extracted Repository (~115MB) & Build Debug APK
         env:
           GRADLE_OPTS: "-Xmx6144m -Dorg.gradle.daemon=false"
         run: |
@@ -47,7 +47,7 @@ jobs:
             exit 1
           fi
           PROJECT_DIR=$(dirname "$SETTINGS_FILE")
-          echo "Building New200013 4K Video Player MAX v67 in: $PROJECT_DIR"
+          echo "Building New200013 4K Video Player MAX v68 in: $PROJECT_DIR"
           cd "$PROJECT_DIR"
           du -sh .
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
@@ -61,13 +61,13 @@ jobs:
             echo "ERROR: APK not generated!"
             exit 1
           fi
-          cp "$APK_PATH" "out_apk/New200013-4K-Video-Player-MAX-v67.apk"
+          cp "$APK_PATH" "out_apk/New200013-4K-Video-Player-MAX-v68.apk"
           ls -lh out_apk/
 
-      - name: Upload New200013 v67 MAX APK Artifact
+      - name: Upload v68 MAX APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: New200013-4K-Video-Player-MAX-v67-APK
+          name: New200013-4K-Video-Player-MAX-v68-APK
           path: out_apk/*.apk
           compression-level: 0
           retention-days: 30
