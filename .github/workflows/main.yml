@@ -1,5 +1,5 @@
-# @new200013 — NEW200013 4K VIDEO PLAYER MAX v101.0 SINGLE CI/CD WORKFLOW
-name: Build New200013 4K Video Player MAX v101 APK
+# @new200013 — NEW200013 4K VIDEO PLAYER MAX v75.0 SINGLE CI/CD WORKFLOW
+name: Build New200013 4K Video Player MAX v75 APK
 
 on:
   push:
@@ -33,12 +33,12 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Setup Gradle 8.11.1
+    - name: Setup Gradle 8.5
       uses: gradle/actions/setup-gradle@v4
       with:
-        gradle-version: '8.11.1'
+        gradle-version: '8.5'
 
-    - name: Verify Extracted Repository (~115MB) & Build Debug APK (API 36)
+    - name: Verify Extracted Repository (~115MB) & Build Debug APK
       env:
         GRADLE_OPTS: "-Xmx6144m -Dorg.gradle.daemon=false"
       run: |
@@ -49,13 +49,9 @@ jobs:
           exit 1
         fi
         PROJECT_DIR=$(dirname "$SETTINGS_FILE")
-        echo "Building New200013 4K Video Player MAX v101 in: $PROJECT_DIR (@new200013)"
+        echo "Building New200013 4K Video Player MAX v75 in: $PROJECT_DIR"
         cd "$PROJECT_DIR"
         du -sh .
-        if [ -f "gradle/wrapper/gradle-wrapper.properties" ]; then
-          sed -i 's|gradle-[0-9.]*-all.zip|gradle-8.11.1-bin.zip|g' gradle/wrapper/gradle-wrapper.properties
-          sed -i 's|gradle-[0-9.]*-bin.zip|gradle-8.11.1-bin.zip|g' gradle/wrapper/gradle-wrapper.properties
-        fi
         yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
         gradle assembleDebug --no-daemon --max-workers=2 --stacktrace
 
@@ -67,13 +63,13 @@ jobs:
           echo "ERROR: APK not generated!"
           exit 1
         fi
-        cp "$APK_PATH" "out_apk/New200013-4K-Video-Player-MAX-v101.apk"
+        cp "$APK_PATH" "out_apk/New200013-4K-Video-Player-MAX-v75.apk"
         ls -lh out_apk/
 
-    - name: Upload v101 MAX APK Artifact
+    - name: Upload v75 MAX APK Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: New200013-4K-Video-Player-MAX-v101-APK
+        name: New200013-4K-Video-Player-MAX-v75-APK
         path: out_apk/*.apk
         compression-level: 0
         retention-days: 30
