@@ -1,5 +1,5 @@
-# @new200013 — NEW200013 4K VIDEO PLAYER MAX v77.0 SINGLE CI/CD WORKFLOW
-name: Build New200013 4K Video Player MAX v77 APK
+# @new200013 — NEW200013 4K VIDEO PLAYER MAX v78.0 SINGLE CI/CD WORKFLOW
+name: Build New200013 4K Video Player MAX v78 APK
 
 on:
   push:
@@ -19,10 +19,11 @@ jobs:
     - name: Checkout @new200013 Repository
       uses: actions/checkout@v4
 
-    - name: Auto-Extract Latest ZIP if Uploaded Directly
+    - name: Auto-Extract Latest ZIP (Clean Old Folders First)
       run: |
         LATEST_ZIP=$(ls -t *.zip 2>/dev/null | head -n 1 || true)
         if [ -n "$LATEST_ZIP" ] && [ -f "$LATEST_ZIP" ]; then
+          rm -rf New200013-4K-Video-Player-MAX-* app build.gradle settings.gradle gradle.properties
           echo "Extracting $LATEST_ZIP..."
           unzip -o -q "$LATEST_ZIP"
         fi
@@ -49,7 +50,7 @@ jobs:
           exit 1
         fi
         PROJECT_DIR=$(dirname "$SETTINGS_FILE")
-        echo "Building New200013 4K Video Player MAX v77 in: $PROJECT_DIR"
+        echo "Building New200013 4K Video Player MAX v78 in: $PROJECT_DIR"
         cd "$PROJECT_DIR"
         du -sh .
         yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
@@ -63,13 +64,13 @@ jobs:
           echo "ERROR: APK not generated!"
           exit 1
         fi
-        cp "$APK_PATH" "out_apk/New200013-4K-Video-Player-MAX-v77.apk"
+        cp "$APK_PATH" "out_apk/New200013-4K-Video-Player-MAX-v78.apk"
         ls -lh out_apk/
 
-    - name: Upload v77 MAX APK Artifact
+    - name: Upload v78 MAX APK Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: New200013-4K-Video-Player-MAX-v77-APK
+        name: New200013-4K-Video-Player-MAX-v78-APK
         path: out_apk/*.apk
         compression-level: 0
         retention-days: 30
